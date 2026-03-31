@@ -1,0 +1,45 @@
+# =============================================================
+# ForgeAI — pre-commit hooks
+# Author: Hassan Saleem (github.com/hassansaleem-aptly)
+#
+# Install: pre-commit install
+# Run manually: pre-commit run --all-files
+# =============================================================
+
+repos:
+  # ── Standard file hygiene ───────────────────────────────────
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: debug-statements       # catches leftover breakpoint() / pdb
+      - id: detect-private-key     # never commit secrets
+
+  # ── Python formatting ────────────────────────────────────────
+  - repo: https://github.com/psf/black
+    rev: 24.4.2
+    hooks:
+      - id: black
+        language_version: python3.11
+
+  # ── Import sorting + linting ─────────────────────────────────
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.4.4
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+
+  # ── Secret scanning ──────────────────────────────────────────
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.4.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+        exclude: ".env.template"

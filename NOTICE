@@ -1,0 +1,25 @@
+ForgeAI
+Copyright 2026 Hassan Saleem (github.com/hassansaleem-aptly)
+
+Licensed under the MIT License.
+
+---
+
+ForgeAI builds upon and is inspired by the following open-source projects:
+
+- **gpt-engineer** (Anton Osika et al.) — original code generation pipeline concepts
+  License: MIT — https://github.com/gpt-engineer-org/gpt-engineer
+
+- **FastAPI** (Sebastián Ramírez) — web framework for the API layer
+  License: MIT — https://github.com/tiangolo/fastapi
+
+- **LangChain** (LangChain AI) — LLM abstraction and chaining
+  License: MIT — https://github.com/langchain-ai/langchain
+
+- **Typer** (Sebastián Ramírez) — CLI framework
+  License: MIT — https://github.com/tiangolo/typer
+
+- **Rich** (Will McGuire) — terminal formatting
+  License: MIT — https://github.com/Textualize/rich
+
+All third-party code is used in accordance with their respective licenses.

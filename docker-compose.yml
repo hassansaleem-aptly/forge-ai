@@ -1,0 +1,98 @@
+# =============================================================
+# ForgeAI — docker-compose
+# Author: Hassan Saleem (github.com/hassansaleem-aptly)
+#
+# Services:
+#   api         — ForgeAI FastAPI inference server (port 8000)
+#   redis       — Session store backend (optional, swap-in ready)
+#   prometheus  — Metrics scraper        (profile: monitoring)
+#   grafana     — Metrics dashboard      (profile: monitoring)
+#
+# Usage:
+#   docker compose up api                    # API only
+#   docker compose up                        # API + Redis
+#   docker compose --profile monitoring up   # + Prometheus + Grafana
+# =============================================================
+
+version: "3.9"
+
+services:
+
+  # ── ForgeAI API ────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: forge-ai:latest
+    container_name: forge-ai-api
+    env_file: .env
+    environment:
+      - FORGEAI_HOST=0.0.0.0
+      - FORGEAI_PORT=8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./projects:/app/projects      # mount local project folders
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # ── Redis (session store backend) ─────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: forge-ai-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Prometheus ─────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: forge-ai-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    profiles:
+      - monitoring
+    restart: unless-stopped
+
+  # ── Grafana ────────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:latest
+    container_name: forge-ai-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+    depends_on:
+      - prometheus
+    profiles:
+      - monitoring
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+  grafana_data:
+
+networks:
+  default:
+    name: forge-ai-net

@@ -1,0 +1,107 @@
+[tool.poetry]
+name        = "forge-ai"
+version     = "2.0.0"
+description = "ForgeAI — AI-powered code generation & improvement engine."
+authors     = ["Hassan Saleem <hassansaleem-aptly@github.com>"]
+license     = "MIT"
+readme      = "README.md"
+homepage    = "https://github.com/hassansaleem-aptly/forge-ai"
+repository  = "https://github.com/hassansaleem-aptly/forge-ai"
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Code Generators",
+]
+
+[build-system]
+requires      = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+
+# ── Runtime dependencies ───────────────────────────────────────────────────────
+
+[tool.poetry.dependencies]
+python           = ">=3.10,<3.13"
+
+# Core AI pipeline (from original code-forge)
+openai           = "^1.0"
+langchain        = ">=0.1.2"
+langchain_openai = "*"
+langchain-anthropic = "^0.1.1"
+langchain-community = "^0.2.0"
+tiktoken         = ">=0.0.4"
+pyperclip        = "^1.8.2"
+pillow           = "^10.2.0"
+backoff          = "*"
+
+# API layer (new in ForgeAI v2)
+fastapi          = ">=0.110.0"
+uvicorn          = {extras = ["standard"], version = ">=0.29.0"}
+pydantic         = ">=2.6.0"
+
+# CLI
+typer            = ">=0.9.0"
+rich             = ">=13.7.0"
+python-dotenv    = ">=0.21.0"
+
+# Utilities
+toml             = ">=0.10.2"
+tomlkit          = "^0.12.4"
+termcolor        = "2.3.0"
+tabulate         = "0.9.0"
+black            = "23.3.0"
+regex            = "^2023.12.25"
+datasets         = "^2.17.1"
+rudder-sdk-python = ">=2.0.2"
+dataclasses-json  = "0.5.7"
+
+
+# ── Dev dependencies ───────────────────────────────────────────────────────────
+
+[tool.poetry.group.dev.dependencies]
+pytest       = ">=7.3.1"
+pytest-cov   = "^4.1.0"
+httpx        = ">=0.27.0"    # for FastAPI TestClient
+mypy         = "1.3.0"
+ruff         = ">=0.0.272"
+pre-commit   = "3.3.3"
+tox          = ">=3.0.0"
+
+
+# ── Docs dependencies ──────────────────────────────────────────────────────────
+
+[tool.poetry.group.docs.dependencies]
+sphinx             = ">=5.0.0"
+sphinx-autobuild   = ">=2021.3.14"
+sphinx_rtd_theme   = ">=1.0.0"
+myst_parser        = ">=0.18.1"
+sphinx-copybutton  = ">=0.5.1"
+
+
+# ── CLI entry points ───────────────────────────────────────────────────────────
+
+[tool.poetry.scripts]
+fai        = "cli:app"                                   # ForgeAI v2 CLI
+forge-ai   = "cli:app"                                   # alias
+# Legacy entry points preserved for backwards compatibility
+cforge     = "code_forge.applications.cli.main:app"
+code-forge = "code_forge.applications.cli.main:app"
+bench      = "code_forge.benchmark.__main__:app"
+
+
+# ── Tool config ────────────────────────────────────────────────────────────────
+
+[tool.ruff]
+select         = ["F", "E", "W", "I001"]
+show-fixes     = false
+target-version = "py310"
+extend-ignore  = ["E501", "E722"]
+
+[tool.black]
+target-version = ["py310"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers   = [
+  "requires_key: marks tests that need a real API key (deselect with '-m not requires_key')",
+]

@@ -1,0 +1,51 @@
+# ForgeAI .dockerignore
+# Keep the build context lean — exclude everything not needed at runtime
+
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Dev/test files
+tests/
+docs/
+scripts/
+monitoring/
+*.md
+!README.md
+
+# Secrets — never bake into image
+.env
+.env.*
+secrets/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Docker itself
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Generated projects (mounted at runtime)
+projects/
